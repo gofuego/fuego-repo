@@ -1,0 +1,18 @@
+{{define "content"}}
+<article class="prose">
+  {{with .Page.Envelope.frontmatter}}
+  <dl class="frontmatter">
+    {{range .}}
+    <div class="fm-row">
+      <dt>{{.key}}</dt>
+      <dd>
+        {{if .list}}{{range .list}}<span class="fm-chip">{{.}}</span> {{end}}
+        {{else}}{{.value}}{{end}}
+      </dd>
+    </div>
+    {{end}}
+  </dl>
+  {{end}}
+  {{.Page.Content}}
+</article>
+{{end}}

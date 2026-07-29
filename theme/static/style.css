@@ -1,0 +1,312 @@
+/* fuego-repo — the whole look, hand-written, no build step. */
+
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f6f8fa;
+  --bg-code: #f6f8fa;
+  --fg: #1f2328;
+  --fg-muted: #656d76;
+  --border: #d0d7de;
+  --accent: #0969da;
+  --accent-soft: #ddf4ff;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --sidebar-w: 300px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: var(--sans);
+  color: var(--fg);
+  background: var(--bg);
+  line-height: 1.6;
+  /* Full-height column so the footer sits at the bottom of the viewport even
+     when a page's content is short. */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mono { font-family: var(--mono); }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- Topbar ---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 56px;
+  padding: 0 1.25rem;
+}
+.site-name { font-weight: 600; font-size: 1.05rem; color: var(--fg); }
+.spacer { flex: 1; }
+.code-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+  cursor: pointer;
+  user-select: none;
+}
+/* The real checkbox is visually hidden but still focusable; the track+thumb is
+   the visible switch. */
+.code-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch-track {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  background: var(--border);
+  border-radius: 999px;
+  transition: background 0.15s ease;
+  flex: none;
+}
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+.code-switch input:checked + .switch-track { background: var(--accent); }
+.code-switch input:checked + .switch-track .switch-thumb { transform: translateX(16px); }
+.code-switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Shell layout ---- */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  flex: 1 0 auto; /* fill the viewport height so the footer stays down */
+}
+main {
+  min-width: 0;
+  padding: 1.75rem 2.25rem 4rem;
+}
+
+/* ---- File tree sidebar ---- */
+.filetree {
+  position: sticky;
+  top: 56px;
+  align-self: start;
+  /* Fill the viewport below the header so the divider line always runs to the
+     bottom, even when the file tree is shorter than the page. */
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+  padding: 1rem 0.5rem 2rem 1rem;
+  border-right: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+.filetree nav { line-height: 1.9; }
+
+.tree-dir > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--fg);
+  font-weight: 500;
+}
+.tree-dir > summary::-webkit-details-marker { display: none; }
+.tree-dir > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1em;
+  color: var(--fg-muted);
+  transition: transform 0.12s ease;
+}
+.tree-dir[open] > summary::before { transform: rotate(90deg); }
+.tree-dir > summary:hover { background: var(--bg-soft); }
+.tree-children { margin-left: 0.8rem; border-left: 1px solid var(--border); padding-left: 0.35rem; }
+
+.tree-file {
+  display: block;
+  padding: 1px 6px 1px 1.4em;
+  border-radius: 5px;
+  color: var(--fg);
+}
+.tree-file:hover { background: var(--bg-soft); text-decoration: none; }
+.tree-file.cat-code .tree-row { color: var(--fg-muted); }
+.tree-file.is-current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* Show-code toggle: code files hidden by default; folders that contain no
+   documentation collapse away with them, so the default view is docs-only. */
+html:not(.show-code) .tree-file.cat-code { display: none; }
+html:not(.show-code) .tree-dir:not(:has(.cat-doc)) { display: none; }
+
+/* ---- Source (code) pages ---- */
+.source-page { max-width: 100%; }
+.source-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.source-name { font-size: 1.05rem; margin: 0; }
+.lang-chip {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--fg-muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+pre.code {
+  counter-reset: cl;
+  margin: 0;
+  padding: 0.75rem 0;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  tab-size: 4;
+}
+pre.code code { display: block; white-space: pre; }
+pre.code .cl {
+  counter-increment: cl;
+  display: block;
+  min-height: 1.55em;
+  padding-right: 1rem;
+}
+pre.code .cl::before {
+  content: counter(cl);
+  display: inline-block;
+  width: 3.5em;
+  margin-right: 1rem;
+  padding-right: 0.75rem;
+  text-align: right;
+  color: var(--fg-muted);
+  border-right: 1px solid var(--border);
+  user-select: none;
+}
+pre.code .cl:hover { background: rgba(9, 105, 218, 0.06); }
+
+/* ---- Prose (Markdown docs) ---- */
+.prose { max-width: 52rem; }
+.prose h1, .prose h2, .prose h3 { line-height: 1.3; margin-top: 1.8rem; }
+.prose h1 { font-size: 1.9rem; }
+.prose h2 { font-size: 1.45rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
+.prose h3 { font-size: 1.2rem; }
+.prose p, .prose li { }
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--bg-soft);
+  padding: 0.15em 0.4em;
+  border-radius: 5px;
+}
+.prose pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+}
+.prose pre code { background: none; padding: 0; font-size: 0.82rem; }
+.prose table { border-collapse: collapse; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 0.4rem 0.7rem; }
+.prose th { background: var(--bg-soft); }
+.prose img { max-width: 100%; }
+.prose blockquote {
+  margin: 0;
+  padding: 0.2rem 1rem;
+  color: var(--fg-muted);
+  border-left: 3px solid var(--border);
+}
+
+.page-title { margin-top: 0; }
+.lede { color: var(--fg-muted); font-size: 1.05rem; }
+
+/* ---- Frontmatter panel (Markdown metadata) ---- */
+.frontmatter {
+  margin: 0 0 1.75rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.86rem;
+}
+.fm-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) 1fr;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.fm-row:last-child { border-bottom: none; }
+.frontmatter dt {
+  font-family: var(--mono);
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+}
+.frontmatter dd { margin: 0; word-break: break-word; }
+.fm-chip {
+  display: inline-block;
+  font-size: 0.78rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  line-height: 1.5;
+}
+
+/* ---- Home ---- */
+.repo-home { max-width: 52rem; }
+.root-list { list-style: none; padding: 0; }
+.root-list li { padding: 0.2rem 0; }
+.root-dir { color: var(--fg-muted); }
+
+/* ---- Footer ---- */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 2.25rem;
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+}
+
+/* ---- Small screens ---- */
+@media (max-width: 800px) {
+  .shell { grid-template-columns: 1fr; }
+  .filetree {
+    position: static;
+    height: auto;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}

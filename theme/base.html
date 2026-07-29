@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{if .Page.Envelope.title}}{{.Page.Envelope.title}} · {{end}}{{.Site.Name}}</title>
+  <link rel="stylesheet" href="{{.Site.BaseURL}}/style.css">
+  <script>
+    // Apply the saved show-code preference before first paint so code pages in
+    // the tree don't flash in and out. Default: code hidden.
+    if (localStorage.getItem("repotheme-show-code") === "1") {
+      document.documentElement.classList.add("show-code");
+    }
+  </script>
+</head>
+<body>
+  {{partial "topbar" .}}
+  <div class="shell">
+    {{partial "sidebar" .}}
+    <main>
+      {{block "content" .}}
+      <article class="prose">
+        {{if .Page.Envelope.title}}<h1 class="page-title">{{.Page.Envelope.title}}</h1>{{end}}
+        {{.Page.Content}}
+      </article>
+      {{end}}
+    </main>
+  </div>
+  <footer>
+    <p>Rendered from the repository's own files by
+      <a href="https://github.com/gofuego/fuego-repo">fuego-repo</a> —
+      nothing was written back.</p>
+  </footer>
+  <script>
+    // Expand the file tree along the path to the current file (dirs are
+    // collapsed by default).
+    for (let el = document.querySelector(".filetree .is-current"); el; el = el.parentElement) {
+      if (el.tagName === "DETAILS") el.open = true;
+    }
+    // Show-code toggle: flip a class on <html> and remember the choice.
+    const toggle = document.getElementById("show-code-toggle");
+    if (toggle) {
+      toggle.checked = document.documentElement.classList.contains("show-code");
+      toggle.addEventListener("change", () => {
+        document.documentElement.classList.toggle("show-code", toggle.checked);
+        localStorage.setItem("repotheme-show-code", toggle.checked ? "1" : "0");
+      });
+    }
+  </script>
+</body>
+</html>

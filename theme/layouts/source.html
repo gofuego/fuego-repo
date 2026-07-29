@@ -1,0 +1,9 @@
+{{define "content"}}
+<article class="source-page">
+  <header class="source-head">
+    <h1 class="source-name mono">{{.Page.Envelope.title}}</h1>
+    {{with .Page.Envelope.lang}}<span class="lang-chip">{{.}}</span>{{end}}
+  </header>
+  {{.Page.Content}}
+</article>
+{{end}}

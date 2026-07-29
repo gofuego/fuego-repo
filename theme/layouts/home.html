@@ -1,0 +1,21 @@
+{{define "content"}}
+<div class="repo-home">
+  {{if .Page.Envelope.synthetic}}
+  <h1 class="page-title">{{.Site.Name}}</h1>
+  <p class="lede">No README at the repository root. Browse the files from the tree on the
+    left — or start with the top-level entries:</p>
+  <ul class="root-list">
+    {{range .Page.Envelope.roots}}
+    <li>
+      {{if .dir}}<span class="root-dir mono">{{.name}}</span>
+      {{else}}<a class="root-file mono" href="{{$.Site.BaseURL}}{{.url}}">{{.name}}</a>{{end}}
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <article class="prose readme">
+    {{.Page.Content}}
+  </article>
+  {{end}}
+</div>
+{{end}}

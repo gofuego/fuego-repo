@@ -1,0 +1,4 @@
+# Build output (fuego-repo renders into ./build by default).
+/build/
+# Dev-server cache, should it ever land here.
+/.fuego/

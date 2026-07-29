@@ -1,0 +1,26 @@
+# repo theme pack config defaults — deep-merged UNDER the consuming site's own
+# config, so everything here is overridable.
+
+# Discovery runs over a real repository, so prune the trees that are noise in a
+# browsable site: version control, dependency and build output, editor and CI
+# metadata. Anything a repo genuinely wants shown can be re-included by the
+# consuming site's own config.
+ignore:
+  - .git
+  - .github
+  - .idea
+  - .vscode
+  - node_modules
+  - vendor
+  - dist
+  - build
+  - out
+  - target
+  - coverage
+  - .next
+  - .nuxt
+  - .svelte-kit
+  - __pycache__
+  - .pytest_cache
+  - .venv
+  - tmp
